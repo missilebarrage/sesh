@@ -1,7 +1,7 @@
 local _, ns = ...
 
---- Finished sessions of this character, the lifetime rollup, and time-range queries.
---- Sessions are stored oldest first; ids increase with start time.
+--- Finished sessions of this character, the lifetime rollup, time-range queries and runs
+--- per dungeon. Sessions are stored oldest first; ids increase with start time.
 ---@class SeshHistory
 local History = ns.History
 local Database = ns.Database
@@ -9,6 +9,7 @@ local Session = ns.Session
 local Stats = ns.Stats
 local Events = ns.Events
 local Recorder = ns.Recorder
+local Pack = ns.Pack
 
 --- Range keys for History.Bounds / History.Query, in display order.
 History.RANGES = { "today", "week", "month", "quarter", "all" }
@@ -20,6 +21,7 @@ local revision = 0
 local rangeCache = {} ---@type table<string, SeshView>
 local cachedRanges = 0
 local lifetimeView ---@type SeshView?
+local finishedDungeons ---@type table<string, SeshDungeonTotal>? runs of the finished sessions, by name
 
 local function Char()
 	return Database.Char()
@@ -30,6 +32,7 @@ local function Changed()
 	wipe(rangeCache)
 	cachedRanges = 0
 	lifetimeView = nil
+	finishedDungeons = nil
 	Events.Fire("SESH_HISTORY_CHANGED")
 end
 
@@ -230,4 +233,77 @@ function History.Query(range, now)
 	Session.Accumulate(aggregate, base)
 	Session.Accumulate(aggregate, Session.LiveView(active, now), 1, now)
 	return Session.Seal(aggregate)
+end
+
+-- Runs per dungeon --------------------------------------------------------------------
+
+---@class SeshDungeonTotal
+---@field name string
+---@field runs integer
+---@field bosses integer
+---@field seconds integer time inside, over all runs
+---@field lastAt integer when the latest run started
+---@field live boolean? a run there is in progress
+
+local function AddRun(totals, run, live)
+	local total = totals[run.name]
+	if not total then
+		total = { name = run.name, runs = 0, bosses = 0, seconds = 0, lastAt = 0 }
+		totals[run.name] = total
+	end
+	total.runs = total.runs + 1
+	total.bosses = total.bosses + run.bosses
+	total.seconds = total.seconds + run.seconds
+	total.lastAt = math.max(total.lastAt, run.startedAt)
+	total.live = total.live or live
+end
+
+-- Every run of every finished session. Aggregates keep only recent runs, so the sessions
+-- are read one by one; only those with runs are decoded.
+local function FinishedDungeons()
+	if not finishedDungeons then
+		finishedDungeons = {}
+		for _, record in ipairs(History.Sessions()) do
+			if type(record.dungeons) == "string" and record.dungeons ~= "" then
+				for _, run in ipairs(Pack.Decode(record.dungeons, Pack.DUNGEONS)) do
+					AddRun(finishedDungeons, run)
+				end
+			end
+		end
+	end
+	return finishedDungeons
+end
+
+--- Every dungeon the character has runs in, over all of its history and the session in
+--- progress (its current run too, once it counts), most runs first.
+---@param now integer
+---@return SeshDungeonTotal[]
+function History.Dungeons(now)
+	local totals = {}
+	for name, total in pairs(FinishedDungeons()) do
+		totals[name] =
+			{ name = name, runs = total.runs, bosses = total.bosses, seconds = total.seconds, lastAt = total.lastAt }
+	end
+	local active = Recorder.Current()
+	if active then
+		local live = Session.LiveView(active, now)
+		for _, run in ipairs(live.dungeons) do
+			AddRun(totals, run)
+		end
+		local run = live.currentDungeon
+		if run and Session.CountsAsRun(run.bosses, run.seconds) then
+			AddRun(totals, run, true)
+		end
+	end
+	local list = {}
+	for _, total in pairs(totals) do
+		list[#list + 1] = total
+	end
+	table.sort(list, function(a, b)
+		if a.runs ~= b.runs then
+			return a.runs > b.runs
+		end
+		return a.name < b.name
+	end)
+	return list
 end

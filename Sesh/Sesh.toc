@@ -38,6 +38,7 @@ UI\SessionView.lua
 UI\HistoryView.lua
 UI\SummaryView.lua
 UI\LevelingView.lua
+UI\DungeonsView.lua
 UI\ShareDialog.lua
 UI\MainWindow.lua
 UI\MiniWindow.lua

@@ -1,5 +1,18 @@
 local Helpers = dofile(HARNESS_DIR .. "/helpers.lua")
 
+-- Finds the first frame under `frame` (depth first) that has the given field.
+local function FindWith(frame, field)
+	for _, child in ipairs(frame.children or {}) do
+		if rawget(child, field) ~= nil then
+			return child
+		end
+		local found = FindWith(child, field)
+		if found then
+			return found
+		end
+	end
+end
+
 local function BusySession(world, ns)
 	Helpers.Item(world, 2589, 13)
 	Helpers.Item(world, 4306, 90)
@@ -122,8 +135,13 @@ describe("Main window", function()
 		AddHistory(ns, 3, world.clock.server - 3 * 86400)
 		ns.MainWindow.OpenSession(1002)
 		expect(world.errors).toEqual({})
+		-- Delete only asks; the session stays until the player says yes.
+		FindWith(world.env.SeshMainWindow, "deleteButton").deleteButton:Click()
+		expect(world.popups[#world.popups]).toEqual({ which = "SESH_DELETE_SESSION", data = 1002 })
+		expect(ns.History.Get(1002)).toBeTruthy()
 		local dialog = world.env.StaticPopupDialogs.SESH_DELETE_SESSION
-		expect(dialog).toBeTruthy()
+		expect(dialog.text).toMatch("^Are you sure")
+		expect(dialog.hideOnEscape).toBe(true)
 		dialog.OnAccept(nil, 1002)
 		world:Advance(0.2)
 		expect(ns.History.Get(1002)).toBeNil()
@@ -234,6 +252,26 @@ describe("Share dialog", function()
 end)
 
 describe("Options", function()
+	it("asks before deleting this character's history", function()
+		local world, ns = Harness.Boot()
+		ns.History.Add(Helpers.Record(ns, { id = 50, startedAt = world.clock.server - 86400, money = 5 }))
+		local delete
+		for _, initializer in ipairs(world.settingsCategories[1].initializers) do
+			if initializer.kind == "button" and initializer.name == ns.L.OPTION_DELETE_HISTORY then
+				delete = initializer
+			end
+		end
+		delete.click()
+		expect(world.popups[#world.popups].which).toBe("SESH_DELETE_HISTORY")
+		expect(ns.History.Get(50)).toBeTruthy()
+		local dialog = world.env.StaticPopupDialogs.SESH_DELETE_HISTORY
+		expect(dialog.text).toMatch("^Are you sure")
+		expect(dialog.hideOnEscape).toBe(true)
+		dialog.OnAccept()
+		expect(ns.History.Get(50)).toBeNil()
+		expect(world.errors).toEqual({})
+	end)
+
 	it("registers native settings that update Sesh live", function()
 		local world, ns = Harness.Boot({ ldb = true })
 		local category = world.settingsCategories[1]
@@ -305,6 +343,12 @@ describe("Slash command", function()
 		expect(#world.printed).toBeGreaterThan(4)
 	end)
 
+	it("opens the Dungeons tab", function()
+		local world = Harness.Boot()
+		world.env.SlashCmdList.SESH("dungeons")
+		expect(world.env.SeshMainWindow.tabs.selected).toBe("dungeons")
+	end)
+
 	it("opens the Leveling tab", function()
 		local world = Harness.Boot()
 		world.env.SlashCmdList.SESH("leveling")
@@ -353,19 +397,6 @@ describe("Localization", function()
 		expect(missing).toEqual({})
 	end)
 end)
-
--- Finds the first frame under `frame` (depth first) that has the given field.
-local function FindWith(frame, field)
-	for _, child in ipairs(frame.children or {}) do
-		if rawget(child, field) ~= nil then
-			return child
-		end
-		local found = FindWith(child, field)
-		if found then
-			return found
-		end
-	end
-end
 
 -- A busy session that went from level 10 to 12, now 25% into level 12.
 local function LeveledSession(world, ns)
@@ -625,6 +656,27 @@ describe("Mini window", function()
 		expect(Mini(reloaded):IsShown()).toBe(true)
 	end)
 
+	it("starts a new session from its menu", function()
+		local world, ns = Harness.Boot()
+		Helpers.GainMoney(world, 500)
+		world:Advance(600)
+		local mini = Mini(world)
+		mini:Click("RightButton")
+		local newSession
+		for _, entry in ipairs(world.menus[1].entries) do
+			if entry.text == ns.L.MINI_NEW_SESSION then
+				newSession = entry
+			end
+		end
+		newSession.callback()
+		expect(ns.History.Get(1).money).toBe(500)
+		expect(ns.Recorder.Current().id).toBe(2)
+		expect(world.printed[#world.printed]).toContain(ns.L.NEW_SESSION_STARTED)
+		world:Advance(0.2)
+		expect(mini:IsShown()).toBe(true)
+		expect(world.errors).toEqual({})
+	end)
+
 	it("lets the player choose its numbers from a right-click menu", function()
 		local world, ns = Harness.Boot()
 		local mini = Mini(world)
@@ -749,5 +801,49 @@ describe("Mini window", function()
 		Helpers.GainMoney(world, 5)
 		world:Advance(3)
 		expect(world.createdObjects).toBe(created)
+	end)
+end)
+
+describe("Dungeons tab", function()
+	it("shows the runs of each dungeon, most runs first", function()
+		local world, ns = Harness.Boot()
+		ns.MainWindow.Open("dungeons")
+		local view = FindWith(world.env.SeshMainWindow, "cards")
+		expect(view.list.empty:IsShown()).toBe(true)
+		expect(view.cards[1].value:GetText()).toBe("0")
+
+		local now = world.clock.server
+		local function Run(name, startedAt, seconds, bosses)
+			return { name = name, startedAt = startedAt, seconds = seconds, bosses = bosses }
+		end
+		ns.History.Add(Helpers.Record(ns, {
+			id = 100,
+			startedAt = now - 9000,
+			dungeons = { Run("Wailing Caverns", now - 9000, 2400, 4), Run("The Deadmines", now - 6000, 1800, 5) },
+		}))
+		ns.History.Add(Helpers.Record(ns, {
+			id = 101,
+			startedAt = now - 4000,
+			dungeons = { Run("The Deadmines", now - 4000, 1200, 6) },
+		}))
+		world:Advance(1)
+		expect(view.list.empty:IsShown()).toBe(false)
+		expect(view.cards[1].value:GetText()).toBe("3")
+		expect(view.cards[1].sub:GetText()).toBe("2 dungeons")
+		expect(view.cards[2].value:GetText()).toBe("15")
+		expect(view.cards[3].value:GetText()).toBe("1h 30m")
+		expect(view.cards[3].sub:GetText()).toBe("30m per run")
+
+		local rows = view.list.scrollBox.rows
+		expect(rows[1].name:GetText()).toBe("The Deadmines")
+		expect(rows[1].value:GetText()).toBe("2 runs")
+		expect(rows[1].detail:GetText()).toBe("11 bosses  ·  50m")
+		expect(rows[2].name:GetText()).toBe("Wailing Caverns")
+		expect(rows[2].value:GetText()).toBe("1 run")
+		rows[1]:GetScript("OnEnter")(rows[1])
+		expect(world.env.GameTooltip.lines[1]).toEqual({ "Runs", "2", 0.75, 0.75, 0.75, 1, 1, 1 })
+		expect(world.env.GameTooltip.lines[4][1]).toBe("Average run")
+		expect(world.env.GameTooltip.lines[4][2]).toBe("25m")
+		expect(world.errors).toEqual({})
 	end)
 end)

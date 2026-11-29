@@ -34,6 +34,7 @@ StaticPopupDialogs.SESH_DELETE_SESSION = {
 	timeout = 0,
 	whileDead = true,
 	hideOnEscape = true,
+	showAlert = true,
 }
 
 local HistoryViewMixin = {}

@@ -13,7 +13,8 @@ session or a level in chat.
 - **Mini window** — a small panel with just the numbers you pick (session time, gold, gold
   per hour, XP per hour, time to level, level progress, kills and more) and nothing else; its
   background can be faded out completely. It shows whenever the full window is closed: click
-  it to open Sesh, Shift-drag it to move it, right-click it to choose its numbers or hide it.
+  it to open Sesh, Shift-drag it to move it, right-click it to choose its numbers, start a
+  new session or hide it.
 - **Current session at a glance** — gold earned and gold per hour, experience and XP per hour
   (with time to level), duration, monsters slain, quests and zones, plus lists of every item,
   monster, quest and zone with icons.
@@ -28,7 +29,9 @@ session or a level in chat.
   dungeon runs, deaths and zones. Hover a level to see how long the whole climb to it took
   ("Level 1 to 10"). When you level up, Sesh sums up the level and the climb so far in chat
   (only you see it).
-- **Dungeon runs** — each visit to a dungeon with the bosses killed and how long it took.
+- **Dungeons** — each visit to a dungeon with the bosses killed and how long it took. The
+  Dungeons tab counts your runs of every dungeon over your whole history, with the bosses
+  killed and the time spent inside.
 - **Summary** — all-time totals, a GitHub-style activity grid coloured by gold, XP or time
   played, personal records, daily streaks and your top items, monsters and zones.
 - **Sharing** — post a session or a level to chat as one message, with the numbers you
@@ -84,6 +87,7 @@ session or a level in chat.
 | `/sesh share` | Share the current session |
 | `/sesh history` | Open History |
 | `/sesh leveling` | Open Leveling |
+| `/sesh dungeons` | Open Dungeons |
 | `/sesh summary` | Open the Summary |
 | `/sesh options` | Open the options |
 | `/sesh new` | End the current session and start a new one |

@@ -1,6 +1,6 @@
 local _, ns = ...
 
---- The main window: Session (the default), History, Leveling and Summary tabs. Views are
+--- The main window: Session (the default), History, Leveling, Dungeons and Summary tabs. Views are
 --- built the first time they're shown; while the window is open, data changes trigger a
 --- coalesced refresh and a one-second ticker keeps durations and rates current.
 ---@class SeshMainWindow
@@ -16,6 +16,7 @@ local SessionView = ns.SessionView
 local HistoryView = ns.HistoryView
 local SummaryView = ns.SummaryView
 local LevelingView = ns.LevelingView
+local DungeonsView = ns.DungeonsView
 local L = ns.L
 
 MainWindow.WIDTH = 680
@@ -25,13 +26,14 @@ local TAB_BAR_HEIGHT = 30
 
 local frame ---@type table?
 local views = {}
-local activeTab ---@type "session"|"history"|"leveling"|"summary"|nil
+local activeTab ---@type "session"|"history"|"leveling"|"dungeons"|"summary"|nil
 local ticker
 
 local BUILDERS = {
 	session = SessionView.New,
 	history = HistoryView.New,
 	leveling = LevelingView.New,
+	dungeons = DungeonsView.New,
 	summary = SummaryView.New,
 }
 
@@ -123,6 +125,7 @@ local function Build()
 			{ key = "session", label = L.TAB_SESSION },
 			{ key = "history", label = L.TAB_HISTORY },
 			{ key = "leveling", label = L.TAB_LEVELING },
+			{ key = "dungeons", label = L.TAB_DUNGEONS },
 			{ key = "summary", label = L.TAB_SUMMARY },
 		},
 		"underline",
@@ -164,7 +167,7 @@ local function EnsureBuilt()
 end
 
 --- Switches tabs, building the view on first use.
----@param key "session"|"history"|"leveling"|"summary"
+---@param key "session"|"history"|"leveling"|"dungeons"|"summary"
 function MainWindow.ShowTab(key)
 	EnsureBuilt()
 	if not views[key] then

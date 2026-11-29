@@ -47,6 +47,8 @@ Record results under **Results** with the date and client build.
       old session appears in History and a new one starts.
 - [ ] Delete a character that has Sesh history and create one with the same name: Sesh says
       it started a fresh history, and History and Leveling are empty.
+- [ ] Dungeons tab: every dungeon you've run is listed with its runs, bosses and time inside;
+      the dungeon you're in counts the run once a boss dies, with its name in the accent colour.
 
 ## 3. Interface
 
@@ -77,6 +79,8 @@ Record results under **Results** with the date and client build.
       leveling"); it stays open while toggling and the window resizes to fit. With nothing
       ticked, the window says to right-click. Options > AddOns > Sesh shows the same switches
       (and updates if you change them from the menu while it's open) plus a scale slider.
+- [ ] Right-click > Start a new session: chat says "Started a new session.", the numbers start
+      over, and the session so far appears in History.
 - [ ] With mini mode off, the Sesh header shows a minimize button that turns it on.
 - [ ] Level progress shows a thin bar with rested experience; at max level the experience
       rows disappear.

@@ -2,8 +2,9 @@ local _, ns = ...
 
 --- The mini window: a small panel with just the current-session numbers the player picked,
 --- and nothing else. In mini mode it takes the main window's place whenever that is closed.
---- Click it to open Sesh, Shift-drag it to move it, right-click it to choose what it shows
---- or to hide it. Its background can be faded out completely, leaving just the numbers.
+--- Click it to open Sesh, Shift-drag it to move it, right-click it to choose what it shows,
+--- start a new session or hide it. Its background can be faded out completely, leaving just
+--- the numbers.
 ---@class SeshMiniWindow
 local MiniWindow = ns.MiniWindow
 local Recorder = ns.Recorder
@@ -354,6 +355,11 @@ local function OpenMenu(owner)
 		root:CreateTitle(L.MINI_WHILE_LEVELING)
 		AddMetricCheckboxes(root, true)
 		root:CreateDivider()
+		-- Like /sesh new: the session so far goes to History.
+		root:CreateButton(L.MINI_NEW_SESSION, function()
+			Recorder.Split()
+			ns.Print(L.NEW_SESSION_STARTED)
+		end)
 		root:CreateButton(L.OPEN_SESH, function()
 			ns.MainWindow.Open("session")
 		end)

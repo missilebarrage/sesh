@@ -90,3 +90,60 @@ describe("History", function()
 		expect(ns.History.Query(yesterday, world.clock.server).money).toBe(0)
 	end)
 end)
+
+describe("Runs per dungeon", function()
+	local function Run(name, startedAt, seconds, bosses)
+		return { name = name, startedAt = startedAt, seconds = seconds, bosses = bosses }
+	end
+
+	it("counts every run of every session, and the one in progress once it counts", function()
+		local world, ns = Harness.Boot()
+		local now = world.clock.server
+		ns.History.Add(Helpers.Record(ns, {
+			id = 100,
+			startedAt = now - 9000,
+			dungeons = { Run("The Deadmines", now - 9000, 1800, 5), Run("Wailing Caverns", now - 7000, 2400, 4) },
+		}))
+		ns.History.Add(Helpers.Record(ns, {
+			id = 101,
+			startedAt = now - 5000,
+			dungeons = { Run("The Deadmines", now - 5000, 1200, 6) },
+		}))
+		ns.History.Add(Helpers.Record(ns, { id = 102, startedAt = now - 3000 }))
+
+		-- Inside the Stockade, but no boss yet and only a minute in: not a run yet.
+		local session = ns.Recorder.Current()
+		ns.Session.EnterDungeon(session, "The Stockade", now)
+		world:Advance(60)
+		local dungeons = ns.History.Dungeons(world.clock.server)
+		expect(#dungeons).toBe(2)
+		expect(dungeons[1]).toEqual({
+			name = "The Deadmines",
+			runs = 2,
+			bosses = 11,
+			seconds = 3000,
+			lastAt = now - 5000,
+		})
+		expect(dungeons[2].name).toBe("Wailing Caverns")
+
+		-- A boss died: the run counts. Dungeons with as many runs go by name.
+		ns.Session.AddBossKill(session, 1001, world.clock.server)
+		dungeons = ns.History.Dungeons(world.clock.server)
+		expect(dungeons[3].name).toBe("Wailing Caverns")
+		expect(dungeons[2]).toEqual({
+			name = "The Stockade",
+			runs = 1,
+			bosses = 1,
+			seconds = 60,
+			lastAt = now,
+			live = true,
+		})
+
+		-- Deleting a session takes its runs away.
+		ns.History.Delete(101)
+		dungeons = ns.History.Dungeons(world.clock.server)
+		expect(dungeons[1].name).toBe("The Deadmines")
+		expect(dungeons[1].runs).toBe(1)
+		expect(dungeons[2].name).toBe("The Stockade")
+	end)
+end)

@@ -33,6 +33,8 @@ L.IN_PROGRESS = "In progress"
 L.COUNT_BOSSES = { "%s boss", "%s bosses" }
 L.COUNT_DEATHS = { "%s death", "%s deaths" }
 L.COUNT_DUNGEON_RUNS = { "%s dungeon run", "%s dungeon runs" }
+L.COUNT_DUNGEONS = { "%s dungeon", "%s dungeons" }
+L.COUNT_RUNS = { "%s run", "%s runs" }
 L.COUNT_ACHIEVEMENTS = { "%s achievement", "%s achievements" }
 L.COUNT_LEVELS = { "%s level", "%s levels" }
 L.COUNT_SESSIONS = { "%s session", "%s sessions" }
@@ -43,6 +45,7 @@ L.COUNT_QUESTS = { "%s quest", "%s quests" }
 L.TAB_SESSION = "Session"
 L.TAB_HISTORY = "History"
 L.TAB_LEVELING = "Leveling"
+L.TAB_DUNGEONS = "Dungeons"
 L.TAB_SUMMARY = "Summary"
 L.SHARE = "Share"
 L.SHARE_TOOLTIP = "Share this session in chat"
@@ -146,6 +149,13 @@ L.BOSSES_KILLED = "Bosses killed"
 L.DUNGEONS_NOTE = "A run lasts from entering a dungeon until you've been out of it for 15 minutes. It counts "
 	.. "once a boss dies or after 5 minutes inside."
 L.DUNGEON_IN_PROGRESS_NOTE = "You're on this run now."
+L.DUNGEON_RUN_HERE_NOTE = "You're on a run here now; it's counted."
+L.CARD_RUNS = "Runs"
+L.CARD_TIME_INSIDE = "Time inside"
+L.PER_RUN = "%s per run"
+L.AVERAGE_RUN = "Average run"
+L.LAST_RUN = "Last run"
+L.SECTION_RUNS_PER_DUNGEON = "Runs per dungeon"
 L.ACTIVE_TIME_PER_DEATH = "Active time per death"
 
 -- Zones.
@@ -176,7 +186,7 @@ L.RANGE_MONTH = "This month"
 L.RANGE_QUARTER = "Past 3 months"
 L.RANGE_ALL = "All time"
 L.CLEAR_DAY_FILTER = "Show all days again"
-L.CONFIRM_DELETE_SESSION = "Delete this session from your history?"
+L.CONFIRM_DELETE_SESSION = "Are you sure you want to delete this session from your history? This can't be undone."
 
 -- Summary.
 L.SECTION_ALL_TIME = "All time"
@@ -248,10 +258,11 @@ L.MINI_SHOWS = "Show in the mini window"
 L.MINI_WHILE_LEVELING = "While leveling"
 L.MINI_EMPTY = "Right-click to choose what to show."
 L.MINI_HIDE = "Hide the mini window"
+L.MINI_NEW_SESSION = "Start a new session"
 L.OPEN_SESH = "Open Sesh"
 L.MINI_HINT_CLICK = "Click: open Sesh"
 L.MINI_HINT_MOVE = "Shift-drag: move"
-L.MINI_HINT_MENU = "Right-click: choose what it shows, or hide it"
+L.MINI_HINT_MENU = "Right-click: choose what it shows, start a new session or hide it"
 L.MINI_HIDDEN = "Mini window hidden. Type /sesh mini to bring it back."
 
 -- Sharing.
@@ -353,11 +364,12 @@ L.OPTION_BROKER_METRIC_TOOLTIP = "What Sesh's data text shows in data bars."
 L.OPTION_DELETE_HISTORY = "Delete this character's history"
 L.OPTION_DELETE_HISTORY_TOOLTIP = "Removes every finished session and all leveling stats of this character. "
 	.. "The current session is kept."
-L.CONFIRM_DELETE_HISTORY = "Delete all of this character's sessions and leveling stats? This can't be undone."
+L.CONFIRM_DELETE_HISTORY = "Are you sure you want to delete all of this character's sessions and leveling stats? "
+	.. "This can't be undone."
 
 -- Slash command.
 L.HELP = "Commands: /sesh (toggle window), /sesh mini (mini window), /sesh share, /sesh history, "
-	.. "/sesh leveling, /sesh summary, /sesh options, /sesh new (start a new session), /sesh debug"
+	.. "/sesh leveling, /sesh dungeons, /sesh summary, /sesh options, /sesh new (start a new session), /sesh debug"
 L.NEW_SESSION_STARTED = "Started a new session."
 L.LIFETIME_REBUILT = "Rebuilt the all-time totals from your history."
 L.DEBUG_HEADER = "version %s, client build %s, interface %s"

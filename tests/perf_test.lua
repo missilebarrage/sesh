@@ -39,6 +39,14 @@ describe("Performance", function()
 				zones = Rows(3, function(zone)
 					return { name = "Zone " .. ((index + zone) % 40), kind = 0, seconds = 1800 }
 				end),
+				dungeons = Rows(2, function(run)
+					return {
+						name = "Dungeon " .. ((index + run) % 12),
+						startedAt = now - (2001 - index) * 5 * 3600 + run * 1800,
+						seconds = 1500,
+						bosses = 4,
+					}
+				end),
 			})
 			sessions[#sessions + 1] = record
 		end
@@ -75,6 +83,12 @@ describe("Performance", function()
 		end)
 		Time("past 3 months (cached)", 200, function()
 			freshNs.History.Query("quarter", fresh.clock.server)
+		end)
+		Time("runs per dungeon (cold)", 1500, function()
+			expect(#freshNs.History.Dungeons(fresh.clock.server)).toBe(12)
+		end)
+		Time("runs per dungeon (cached)", 100, function()
+			freshNs.History.Dungeons(fresh.clock.server)
 		end)
 		Time("finalize a session", 100, function()
 			freshNs.Recorder.Split()

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 — 2026-11-29
+
+- A Dungeons tab (`/sesh dungeons`): how many runs you've done of every dungeon over your
+  whole history, with the bosses killed and the time spent inside. A run in progress counts
+  once a boss dies or you've been inside for 5 minutes.
+- The mini window's right-click menu can start a new session, like `/sesh new`: the session
+  so far goes to History.
+- Deleting a session or the whole history asks "Are you sure…?" and warns that it can't be
+  undone.
+
 ## 0.3.0 — 2026-10-11
 
 - Leveling shows how long it took to reach each level, counted from the first level Sesh

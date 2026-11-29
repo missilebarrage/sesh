@@ -294,8 +294,16 @@ end
 -- session.dungeons. A run remembers when each of its bosses died and when the player last
 -- came back inside (inSince), so a boss dying a second time shows the dungeon was reset.
 
---- Ends the run in progress. It's kept when a boss died or it lasted long enough; a run
---- the player left ends when they left.
+--- Whether a dungeon run counts: a boss died or it lasted long enough.
+---@param bosses integer
+---@param seconds integer
+---@return boolean
+function Session.CountsAsRun(bosses, seconds)
+	return bosses > 0 or seconds >= MIN_DUNGEON_SECONDS
+end
+
+--- Ends the run in progress. It's kept when it counts as a run; a run the player left ends
+--- when they left.
 ---@param now integer
 function Session.EndDungeon(session, now)
 	local run = session.dungeon
@@ -304,7 +312,7 @@ function Session.EndDungeon(session, now)
 	end
 	session.dungeon = nil
 	local seconds = max(0, (run.leftAt or now) - run.startedAt)
-	if run.bosses > 0 or seconds >= MIN_DUNGEON_SECONDS then
+	if Session.CountsAsRun(run.bosses, seconds) then
 		session.dungeons[#session.dungeons + 1] =
 			{ name = run.name, startedAt = run.startedAt, seconds = seconds, bosses = run.bosses }
 	end

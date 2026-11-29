@@ -11,12 +11,13 @@ Made for **World of Warcraft: Forever**. There's nothing to set up: install it a
 | `/sesh share` | Share the current session in chat |
 | `/sesh history` | Open History |
 | `/sesh leveling` | Open Leveling |
+| `/sesh dungeons` | Open Dungeons |
 | `/sesh summary` | Open the Summary |
 | `/sesh options` | Open the options |
 | `/sesh new` | End the current session and start a new one |
 | `/sesh debug` | Diagnostics for bug reports |
 
-- **Mini window:** click it to open Sesh, Shift-drag it to move it, right-click it to choose its numbers or hide it.
+- **Mini window:** click it to open Sesh, Shift-drag it to move it, right-click it to choose its numbers, start a new session or hide it.
 - **Minimap and data bars:** Sesh is in the addon compartment on the minimap, and adds a data text to data-bar addons (left-click opens Sesh, right-click shares).
 
 ## Features
@@ -26,7 +27,7 @@ Made for **World of Warcraft: Forever**. There's nothing to set up: install it a
 - **Item value** — every item you get is worth its auction house price from Auctionator, or its vendor price when there's no auction price. Without Auctionator, Sesh uses vendor prices.
 - **History** — Today, This week, This month, Past 3 months and All time, each with its totals and its list of sessions. Open any session to see it in full, share it or delete it.
 - **Leveling** — your progress through the current level, with rested experience and when you'll level up; a chart comparing your levels by time, XP per hour, gold, kills, quests or deaths; and every level's full stats: time played, experience, gold, monsters, quests, dungeon runs, deaths and zones. Hover a level to see how long the whole climb to it took ("Level 1 to 10"). When you level up, Sesh sums up the level and the climb so far in chat (only you see it).
-- **Dungeon runs** — each visit to a dungeon, with the bosses killed and how long it took.
+- **Dungeons** — each visit to a dungeon, with the bosses killed and how long it took. The Dungeons tab counts your runs of every dungeon over your whole history, with the bosses killed and the time spent inside.
 - **Summary** — all-time totals, an activity grid coloured by gold, XP or time played, personal records, daily streaks and your top items, monsters and zones.
 - **Sharing** — post a session or a level in chat as one message, with the numbers you choose.
 - **Also tracked** — deaths, achievements and Legacy Points.

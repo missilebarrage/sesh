@@ -120,6 +120,9 @@ local COMMANDS = {
 	leveling = function()
 		ns.MainWindow.Open("leveling")
 	end,
+	dungeons = function()
+		ns.MainWindow.Open("dungeons")
+	end,
 	mini = function()
 		ns.MiniWindow.Toggle()
 	end,

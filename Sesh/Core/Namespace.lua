@@ -31,6 +31,7 @@ ns.SessionView = {}
 ns.HistoryView = {}
 ns.SummaryView = {}
 ns.LevelingView = {}
+ns.DungeonsView = {}
 ns.MainWindow = {}
 ns.MiniWindow = {}
 ns.ShareDialog = {}
