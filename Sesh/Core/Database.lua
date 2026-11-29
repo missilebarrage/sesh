@@ -25,7 +25,7 @@ Database.DEFAULTS = {
 	announceLevels = true,
 	miniMode = true,
 	miniScale = 1,
-	miniOpacity = 100, -- background and border, in percent
+	miniOpacity = 0, -- background and border, in percent: see-through, only the numbers show
 	-- One switch per number the mini window can show (MiniWindow.METRICS).
 	miniFields = {
 		duration = true,

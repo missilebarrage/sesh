@@ -22,7 +22,7 @@ Made for **World of Warcraft: Forever**. There's nothing to set up: install it a
 
 ## Features
 
-- **Mini window** — a small panel with just the numbers you pick and nothing else: session time, gold earned, gold per hour, XP per hour, time to level, level progress, kills, quests and more. It shows whenever the main window is closed, and its background can fade out completely so only the numbers stay on screen.
+- **Mini window** — a small panel with just the numbers you pick and nothing else: session time, gold earned, gold per hour, XP per hour, time to level, level progress, kills, quests and more. It shows whenever the main window is closed, and its background is see-through by default so only the numbers sit on screen; the opacity option brings the panel back.
 - **The current session at a glance** — gold earned and gold per hour, experience and XP per hour with time to level, duration, monsters slain, quests and zones, plus lists of every item, monster, quest, zone and dungeon run, with icons.
 - **Item value** — every item you get is worth its auction house price from Auctionator, or its vendor price when there's no auction price. Without Auctionator, Sesh uses vendor prices.
 - **History** — Today, This week, This month, Past 3 months and All time, each with its totals and its list of sessions. Open any session to see it in full, share it or delete it.

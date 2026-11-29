@@ -12,7 +12,8 @@ session or a level in chat.
 
 - **Mini window** — a small panel with just the numbers you pick (session time, gold, gold
   per hour, XP per hour, time to level, level progress, kills and more) and nothing else; its
-  background can be faded out completely. It shows whenever the full window is closed: click
+  background is see-through by default, and the opacity option can bring it back. It shows
+  whenever the full window is closed: click
   it to open Sesh, Shift-drag it to move it, right-click it to choose its numbers, start a
   new session or hide it.
 - **Current session at a glance** — gold earned and gold per hour, experience and XP per hour

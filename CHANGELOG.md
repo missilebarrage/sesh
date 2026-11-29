@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — 2026-11-29
+
+- The mini window is see-through by default: only its numbers and icons show. Options >
+  AddOns > Sesh > Mini window opacity still brings the background back. A setting you
+  already have is kept.
+
 ## 0.4.0 — 2026-11-29
 
 - A Dungeons tab (`/sesh dungeons`): how many runs you've done of every dungeon over your

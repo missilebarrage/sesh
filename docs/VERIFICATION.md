@@ -73,7 +73,8 @@ Record results under **Results** with the date and client build.
       removing numbers keeps its top edge in place.
 - [ ] No title bar: the first number sits at the top edge. Hover shows a short "how to use"
       tooltip. Right-click > Hide the mini window hides it and says to type `/sesh mini`.
-- [ ] Options > AddOns > Sesh > Mini window opacity: at 0% only the numbers and icons show
+- [ ] On a fresh install the mini window is see-through (opacity 0%).
+      Options > AddOns > Sesh > Mini window opacity: at 0% only the numbers and icons show
       (still readable over the world), at 100% the full panel; the numbers never fade.
 - [ ] Right-click opens a menu with a checkbox per number (leveling ones under "While
       leveling"); it stays open while toggling and the window resizes to fit. With nothing
